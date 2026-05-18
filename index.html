@@ -1,1 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Booster PWA</title>
 
+  <style>
+    body { font-family: Arial; background:#111; color:white; padding:10px; }
+    video { width:100%; margin-top:10px; border-radius:10px; }
+    input { width:100%; }
+  </style>
+</head>
+
+<body>
+
+<h2>🎧 Audio Booster</h2>
+
+<input type="file" id="f" accept="video/*">
+<video id="v" controls></video>
+
+<h3>Bass</h3>
+<input type="range" id="bass" min="0" max="20" value="8">
+
+<script>
+let ctx, source, bass;
+
+const v = document.getElementById("v");
+
+document.getElementById("f").onchange = e => {
+  v.src = URL.createObjectURL(e.target.files[0]);
+
+  v.onplay = async () => {
+    if (!ctx) {
+      ctx = new AudioContext();
+      source = ctx.createMediaElementSource(v);
+
+      bass = ctx.createBiquadFilter();
+      bass.type = "lowshelf";
+      bass.frequency.value = 100;
+
+      source.connect(bass);
+      bass.connect(ctx.destination);
+
+      document.getElementById("bass").oninput = e => {
+        bass.gain.value = e.target.value;
+      };
+    }
+
+    await ctx.resume();
+  };
+};
+</script>
+
+</body>
+</html>p
